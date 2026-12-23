@@ -34,7 +34,7 @@ export class Sound {
     if (!this.c) return; const c = this.c, t = c.currentTime + at, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len * .8);
     a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(gain, t + .008); a.gain.exponentialRampToValueAtTime(.0002, t + len); o.connect(a); a.connect(this.out); if (wet) a.connect(this.wet); o.start(t); o.stop(t + len + .05);
   }
-  beat(k = 1) { this.note(64, { to: 42, len: .16, gain: .34 * k, wet: false }); this.note(56, { at: .14, to: 40, len: .14, gain: .18 * k, wet: false }); }
+  beat(k = 1) { this.note(96, { to: 48, len: .17, gain: .34 * k, type: 'triangle', wet: false }); this.note(80, { at: .15, to: 44, len: .15, gain: .18 * k, type: 'triangle', wet: false }); }
   tap(u = 0) { this.note(520 * Math.pow(2, u / 2), { len: .12, gain: .05, type: 'triangle' }); }
   chord(kind = 'warm') { const F = kind === 'warm' ? [220, 277.2, 329.6, 440] : kind === 'cold' ? [196, 207.7, 293.7] : [220, 329.6]; F.forEach((f, i) => this.note(f, { at: i * .07, len: 2.4, gain: .075 })); }
   slam() { if (!this.c) return; const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(), t = c.currentTime; s.buffer = this.noise; f.type = 'lowpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(120, t + .3); a.gain.setValueAtTime(.8, t); a.gain.exponentialRampToValueAtTime(.001, t + .5); s.connect(f); f.connect(a); a.connect(this.out); a.connect(this.wet); s.start(t); s.stop(t + .6); this.note(70, { to: 34, len: .4, gain: .6 }); }

@@ -14,7 +14,7 @@ function portrait(who, v, scenes) {
   const p = v.parts, r = p.read.each, got = r.filter(e => e.felt === e.meant).map(e => FEELINGS[e.meant]), lost = r.filter(e => e.felt !== e.meant).map(e => FEELINGS[e.meant]), S = [];
   S.push([who.space > .7 ? 'They need a lot of room at first.' : 'They let people come fairly near.', p.closer.known * (1 - .5 * p.closer.cost)]);
   S.push([who.fearStyle === 'freeze' ? 'When they’re frightened they go still. It looks like calm.' : 'When they’re frightened they shake, and hide it badly.', 1 - p.closer.cost]);
-  S.push(['What they hoped for weighs on them as much as what they get.', 1 - Math.abs(p.fortunes.eq.hope - .6) / .6]);
+  S.push(['They feel the gap between what they hoped for and what they got.', 1 - Math.abs(p.fortunes.eq.hope - .6) / .6]);
   S.push([who.carry > .68 ? 'A feeling stays with them for a long time.' : 'A feeling fades in them before long.', 1 - Math.abs(p.fortunes.eq.carry - who.carry) / .7]);
   for (const e of p.fine.each) S.push([scenes.find(x => x.id === e.id).was[e.truth], e.p]);
   if (got.length) S.push([`They learned your ${list(got)}.`, got.length / 5]); if (lost.length) S.push([`They never read your ${list(lost)}.`, .12]);
@@ -28,7 +28,7 @@ function climb(v, W, H) {
   ray(1, 'break even'); ray(4.5, 'careful'); if (.4 * maxX > .12) ray(.4, 'guessing');
   svg.append(s('path', { d: `M${X(0)} ${Y(0)}H${X(maxX)}`, class: 'hair' }), s('text', { x: X(maxX), y: H - 8, 'text-anchor': 'end', class: 'soft' }, 'what it cost them →'), s('text', { x: X(0), y: 14, class: 'soft' }, '↑ what you know of them'));
   let c = .06, k = 0, d = `M${X(c)} ${Y(k)}`; const dots = [], labels = []; let last = -99;
-  for (const p of PARTS) { const c0 = c, k0 = k; c += .94 * v.parts[p].cost / 6; k += v.parts[p].known / 6; d += `L${X(c).toFixed(1)} ${Y(k).toFixed(1)}`; dots.push(s('circle', { cx: X(c), cy: Y(k), r: 4 })); const y = (Y(k) + Y(k0)) / 2 + 5; if (Math.abs(y - last) > 15) { labels.push(s('text', { x: Math.max(X(c), X(c0)) + 12, y }, NAME[p])); last = y; } }
+  for (const p of PARTS) { const c0 = c, k0 = k; c += .94 * v.parts[p].cost / 6; k += v.parts[p].known / 6; d += `L${X(c).toFixed(1)} ${Y(k).toFixed(1)}`; dots.push(s('circle', { cx: X(c), cy: Y(k), r: 4 })); const y = (Y(k) + Y(k0)) / 2 + (k - k0 < .04 ? -9 : 5); if (Math.abs(y - last) > 15) { labels.push(s('text', { x: Math.max(X(c), X(c0)) + 12, y }, NAME[p])); last = y; } }
   svg.append(s('path', { d: `M${X(0)} ${Y(0)}L${X(v.cost)} ${Y(v.known)}`, class: 'slope' }), s('path', { d, class: 'way', pathLength: 1 }), ...dots, ...labels); return svg;
 }
 
@@ -48,9 +48,9 @@ function pictures(v, log, clips, scenes) {
 }
 function captions(v) {
   const p = v.parts, dead = p.fine.each.flatMap(e => e.asked).filter(a => a.taught < .02).length, n = p.fine.each.flatMap(e => e.asked).length, left = b => b > 0 ? pc(Math.pow(2, -b)) : 100;
-  return { strangers: `You searched ${left(p.strangers.bits)}% of the circle for them. A machine, ${left(p.strangers.model)}%.`, closer: p.closer.touched ? `${Math.round(p.closer.seconds)} seconds to touch. Frightened ${p.closer.flinches === 1 ? 'once' : p.closer.flinches ? p.closer.flinches + ' times' : 'never'}.` : `No touch. Frightened ${p.closer.flinches} times.`, fortunes: p.fortunes.eq.hope < .25 ? 'You saw what they got, and not what they’d hoped for.' : p.fortunes.eq.leak > .18 ? 'Your own luck coloured theirs.' : 'You counted their hopes, not just their luck.', fine: dead ? `${dead} of your ${n} questions had only one possible answer.` : `All ${n} of your questions could have changed your mind.`, read: `They read ${p.read.right} of your 5 feelings.`, hold: p.hold.together < 1 ? 'You breathed calmly, alone.' : `Together for ${Math.round(p.hold.together)} seconds${p.hold.back ? `, and back ${Math.max(1, Math.round(p.hold.back))} s after the door` : ''}.` };
+  return { strangers: p.strangers.bits > .05 ? `You narrowed them to ${left(p.strangers.bits)}% of the circle. A machine, ${left(p.strangers.model)}%.` : `No closer than chance. A machine got to ${left(p.strangers.model)}% of the circle.`, closer: p.closer.touched ? `${Math.round(p.closer.seconds)} seconds to touch. Frightened ${p.closer.flinches === 1 ? 'once' : p.closer.flinches ? p.closer.flinches + ' times' : 'never'}.` : `No touch. Frightened ${p.closer.flinches} times.`, fortunes: p.fortunes.eq.hope < .25 ? 'You saw what they got, and not what they’d hoped for.' : p.fortunes.eq.leak > .18 ? 'Your own luck coloured theirs.' : 'You counted their hopes, not just their luck.', fine: dead ? `${dead} of your ${n} questions had only one possible answer.` : `All ${n} of your questions could have changed your mind.`, read: `They read ${p.read.right} of your 5 feelings.`, hold: p.hold.together < 1 ? 'You breathed calmly, alone.' : `Together for ${Math.round(p.hold.together)} seconds${p.hold.back ? `, and back ${Math.max(1, Math.round(p.hold.back))} s after the door` : ''}.` };
 }
-const PRACTISE = { strangers: 'Guess, then widen the guess. Your rings were tighter than what you knew.', closer: 'Stop when they do. Let them take the next step.', fortunes: 'Before “how did it go?”, ask “what were you hoping for?”', fine: 'Skip questions that can only get a “no, I’m fine”.', read: 'Pick one feeling people miss in you, and say its name out loud.', hold: 'Match them first. Calm comes after.' };
+const PRACTISE = { strangers: 'Watch the breath before the face. And when you’re unsure, say so.', closer: 'Stop when they do. Let them take the next step.', fortunes: 'Before “how did it go?”, ask “what were you hoping for?”', fine: 'Skip questions that can only get a “no, I’m fine”.', read: 'Pick one feeling people miss in you, and say its name out loud.', hold: 'Match them first. Calm comes after.' };
 
 export async function results(ctx) {
   const { stage, who, data, witness, mark, sound, shared } = ctx, log = witness.log, v = verdict(who, log, data); ctx.verdict = v;
@@ -73,13 +73,15 @@ export async function results(ctx) {
   document.body.append(view); requestAnimationFrame(() => view.classList.add('here')); view.focus({ preventScroll: true }); if (!shared) sound.chord(v.eq > 1 ? 'warm' : 'open');
   new IntersectionObserver((E, o) => E.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); o.unobserve(e.target); } }), { threshold: .4 }).observe(view.querySelector('.climb'));
   // the air on the first screen: warm for what was learned, cold for what it cost
-  const A = () => { const q = view.querySelector('.quotient').getBoundingClientRect(); stage.put(narrow ? stage.W * .5 : stage.W * .74, q.top + q.height * .5, narrow ? stage.W * .44 : Math.min(stage.H * .40, stage.W * .23), 12); }; A(); view.addEventListener('scroll', A, { passive: true }); stage.on('resize', A);
+  const A = () => { const q = view.querySelector('.quotient').getBoundingClientRect(); stage.put(narrow ? stage.W * .5 : stage.W * .74, narrow ? 62 + stage.W * .43 - view.scrollTop : q.top + q.height * .5, narrow ? stage.W * .43 : Math.min(stage.H * .40, stage.W * .23), 12); }; A(); view.addEventListener('scroll', A, { passive: true }); stage.on('resize', A);
   stage.tick(dt => { if (view.scrollTop > stage.H) return; stage.person({ breath: Math.sin(stage.time * .9), flow: -.55 + .3 * Math.sin(stage.time * .9), warmth: clamp(v.known * 1.1), unrest: v.cost * .5, size: 1.1, smile: 0, frown: 0 }, dt, 0, .06); const c = clamp(v.cost) * dt * 7; for (const u of [-.42, .42]) stage.air.puff(stage.X(u), stage.Y(-.3), -c, 0, stage.R * .1); });
 }
 
 async function picture(ctx, v) {
   const { stage } = ctx, c = document.createElement('canvas'), W = 1080, H = 1350; c.width = W; c.height = H; const g = c.getContext('2d'), F = (w, z) => { g.font = `${w} ${z}px Ysabeau, sans-serif`; }; await Promise.all([200, 500, 800].map(w => document.fonts.load(`${w} 60px Ysabeau`)));
-  g.fillStyle = '#e5e7eb'; g.fillRect(0, 0, W, H); const L = { ...stage.lens }, d = stage.dpr, R = 330;
+  g.fillStyle = '#e5e7eb'; g.fillRect(0, 0, W, H); const view = document.getElementById('result'); if (view.scrollTop > 0) { view.scrollTop = 0; await stage.wait(.2); }
+  await stage.until(() => Math.abs(stage.lens.y - stage.aim.y) + Math.abs(stage.lens.x - stage.aim.x) < 2); await stage.wait(1.2);
+  const L = { ...stage.lens }, d = stage.dpr, R = 330;
   if (L.r > 60 && L.y > 0 && L.y < stage.H) await stage.still(cv => { g.save(); g.beginPath(); g.arc(W / 2, 430, R, 0, 7); g.clip(); g.drawImage(cv, (L.x - L.r) * d, (L.y - L.r) * d, 2 * L.r * d, 2 * L.r * d, W / 2 - R, 430 - R, 2 * R, 2 * R); g.restore(); });
   g.strokeStyle = g.fillStyle = '#16171e'; g.lineWidth = 2; g.beginPath(); g.arc(W / 2, 430, R, 0, 7); g.stroke(); g.textBaseline = 'alphabetic'; g.textAlign = 'center';
   F(300, 150); g.fillText(pc(v.known), 330, 960); g.fillText(pc(v.cost), 330, 1130); g.fillRect(220, 995, 220, 3); F(500, 34); g.textAlign = 'left'; g.fillText('known', 455, 950); g.fillText('cost', 455, 1120); F(700, 250); g.textAlign = 'right'; g.fillText(v.eq.toFixed(1), W - 90, 1080); F(500, 34); g.fillText('EQ', W - 96, 1130);

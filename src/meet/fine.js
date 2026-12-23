@@ -4,7 +4,7 @@ import { weigh } from '../judge.js';
 
 const weight = p => Math.round(60 + 880 * Math.pow(p, .75));
 export async function fine({ stage, sound, who, data, witness, air }) {
-  stage.wipe(); stage.layout({ text: 520, share: .37, tall: .175 }); stage.goHome(); await stage.night(true);
+  stage.wipe(); stage.layout({ text: 520, share: .37, tall: .15 }); stage.goHome(); await stage.night(true);
   stage.say(h('h2', {}, 'They say it’s fine.'), h('p', {}, 'Watch the air, not the words. Hold the story you believe and it gets heavier.')); await stage.ask('Listen');
   const L = new Letters(stage), look = air.look; let give = 0, now = null;
   const speak = async (text, [warm, stir]) => {

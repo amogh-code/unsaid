@@ -36,7 +36,7 @@ npm test                  # engine tests (Node 20 or newer, nothing to install)
 node test/bots.js         # simulated visitors and what they score
 ```
 
-`test/browser.mjs` plays the whole test in a real browser. It needs `playwright-core` and Chrome.
+`tools/play.mjs` plays the whole test in a real browser. It needs `playwright-core` and Chrome.
 
 Handy addresses: `?example` shows a finished result made by a simulated visitor, `?seed=5` fixes who you meet, `?at=hold` starts at one meeting.
 
