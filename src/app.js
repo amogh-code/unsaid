@@ -22,7 +22,7 @@ export const LAW = {
   closer: ['People open|at their|own speed.', 'amygdala, temporal cortex'],
   fortunes: ['A feeling is|what happened,|minus hope.', 'ventral striatum, midbrain'],
   fine: ['Ask the question|that could|prove you wrong.', 'temporoparietal junction, precuneus'],
-  read: ['If no one|can read it,|you’re alone with it.', 'motion and speech areas'],
+  read: ['If no one can|read it, you’re|alone with it.', 'motion and speech areas'],
   hold: ['You can’t lead|anyone|from far away.', 'inferior frontal cortex, amygdala'],
 };
 // what people say, and what comes off them while they say it
