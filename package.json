@@ -1,1 +1,1 @@
-{ "name": "unsaid", "private": true, "type": "module", "scripts": { "test": "node --test test/" } }
+{ "name": "unsaid", "private": true, "type": "module", "scripts": { "test": "node --test" } }

@@ -9,9 +9,10 @@ export class Breather {
   release(t) { if (!this.in) return; this.b = t; this.long = t - this.a; this.in = false; if (this.n === 1) this.rate = clamp(30 / Math.max(.3, this.long), 4, 45); }
   at(t) { const el = t - (this.in ? this.a : this.b), base = this.rate || 20, half = 30 / base, rate = el > half ? Math.max(4, 30 / el) : base; return { on: this.n > 0 && el < 9, rate, phase: (this.in ? 0 : .5) + .5 * Math.min(.98, el / half) }; }
 }
-export async function hold({ stage, sound, who, witness, log }) {
+export async function hold(ctx) {
+  const { stage, sound, who, witness, log } = ctx;
   stage.wipe(); stage.say(h('h2', {}, 'It’s too much for them.'), h('p', {}, 'Press to breathe in. Let go to breathe out. Take them with you.'));
-  const p = new Panicking(who, log.closer?.trust ?? .6), y = new Breather(), ring = stage.line('circle', { r: .4, class: 'ring thick' }); let t = 0, w = .3, stir = .9, hb = 0, lost = 0, hinted = false, slammed = false, tr = 0, size = .4; const trace = [];
+  const p = ctx.pan = new Panicking(who, log.closer?.trust ?? .6), y = new Breather(), ring = stage.line('circle', { r: .4, class: 'ring thick' }); let t = 0, w = .3, stir = .9, hb = 0, lost = 0, hinted = false, slammed = false, tr = 0, size = .4; const trace = [];
   const down = () => { y.press(t); }, up = () => { y.release(t); };
   const offs = [stage.on('down', down), stage.on('up', up), stage.on('key', e => { if (e.key === ' ' && !e.repeat) { e.preventDefault(); down(); } }), stage.on('keyup', e => { if (e.key === ' ') up(); })];
   await stage.until(dt => {

@@ -3,7 +3,7 @@ import { h, s, clamp, act } from '../stage.js';
 import { recording } from '../body.js';
 import { clipPath, ringBits, modelBits, toDisc } from '../judge.js';
 
-const WORDS = [['afraid', -.62, .66], ['panicking', -.38, .86], ['upset', -.84, .3], ['miserable', -.93, -.02], ['sad', -.74, -.4], ['worn out', -.42, -.76], ['half asleep', 0, -.9], ['nothing much', 0, 0], ['resting', .42, -.76], ['calm', .7, -.45], ['content', .9, -.08], ['happy', .84, .34], ['thrilled', .6, .7], ['wide awake', .05, .9], ['bored', -.3, -.38], ['curious', .32, .38], ['tense', -.36, .38], ['at ease', .36, -.32]];
+const WORDS = [['afraid', -.62, .66], ['panicking', -.38, .86], ['upset', -.84, .3], ['miserable', -.93, -.02], ['sad', -.74, -.4], ['worn out', -.42, -.76], ['half asleep', 0, -.9], ['neutral', 0, 0], ['resting', .42, -.76], ['calm', .7, -.45], ['content', .9, -.08], ['happy', .84, .34], ['thrilled', .6, .7], ['wide awake', .05, .9], ['bored', -.3, -.38], ['curious', .32, .38], ['tense', -.36, .38], ['at ease', .36, -.32]];
 export const wordAt = (u, v) => WORDS.reduce((b, w) => { const d = (w[1] - u) ** 2 + (w[2] - v) ** 2; return d < b[0] ? [d, w[0]] : b; }, [9, ''])[1];
 const HALF = 1.177;                                         // the ring holds half of your belief
 
@@ -63,7 +63,7 @@ export async function strangers(ctx) {
     // what they really said, moment by moment
     ends.forEach(e => e.classList.add('dim')); const P = clipPath(c), bits = ringBits(c, set.x, set.y, set.r / HALF), theirs = modelBits(c, data.meta), end = P[P.length - 1], m = toDisc(...c.model);
     const path = stage.line('path', { d: 'M' + P.map(p => p.map(x => x.toFixed(3)).join(' ')).join('L'), class: 'truth', pathLength: 1 }); requestAnimationFrame(() => path.classList.add('drawn'));
-    tag.textContent = 'you'; tag.at(set.x, set.y); stage.line('path', { d: `M${m[0] - .03} ${m[1]}h.06M${m[0]} ${m[1] - .03}v.06`, class: 'cross' });
+    stage.line('circle', { r: .028, cx: end[0], cy: end[1], class: 'fill' }); tag.textContent = 'you'; tag.at(set.x, set.y); stage.line('path', { d: `M${m[0] - .03} ${m[1]}h.06M${m[0]} ${m[1] - .03}v.06`, class: 'cross' });
     const mean = P.reduce((q, p) => [q[0] + p[0] / P.length, q[1] + p[1] / P.length], [0, 0]);
     const far = Math.hypot(mean[0] - set.x, mean[1] - set.y) > .16; if (far) stage.mark('them', end[0], end[1] + (end[1] > .8 ? -.1 : .1), 'tag bold');
     if (Math.hypot(m[0] - set.x, m[1] - set.y) > .2 && Math.hypot(m[0] - end[0], m[1] - end[1]) > .22) stage.mark('machine', m[0], m[1] - .08, 'tag small');

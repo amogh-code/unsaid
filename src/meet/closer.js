@@ -3,7 +3,8 @@ import { h, clamp } from '../stage.js';
 import { Living } from '../body.js';
 import { Shy } from '../someone.js';
 
-export async function closer({ stage, sound, who, witness, air }) {
+export async function closer(ctx) {
+  const { stage, sound, who, witness, air } = ctx;
   stage.wipe(); stage.say(h('h2', {}, 'Someone is here.'), h('p', {}, 'They’ve never existed, and no one will meet them after you. Get close enough to touch.'));
   const me = stage.line('circle', { r: .06, class: 'ring' }), gate = stage.line('circle', { r: .09, cx: 0, cy: -.9, class: 'gate' }), tip = stage.mark('start here', 0, -.72, 'tag');
   const them = new Living(sound), shy = new Shy(who), pos = { u: 0, v: -.9 }, at = { u: 0, v: .05 }; let ds = 9, near = 1.5, key = false, lagAt = null, lags = [], fl = 0, tr = 0; const trace = [];
@@ -16,7 +17,7 @@ export async function closer({ stage, sound, who, witness, air }) {
   await stage.until(dt => { const on = hand(dt); me.style.opacity = on ? 1 : 0; me.setAttribute('cx', pos.u); me.setAttribute('cy', pos.v); them.step(stage, shy.signs(), dt, at.u, at.v, .62, .7); return on && (key || Math.hypot(pos.u, pos.v + .9) < .13); });
   gate.classList.add('gone'); tip.classList.remove('here'); sound.tap();
 
-  let ou = pos.u, ov = pos.v;
+  ctx.shy = shy; let ou = pos.u, ov = pos.v;
   await stage.until(dt => {
     const on = hand(dt), du = pos.u - at.u, dv = pos.v - at.v, d = Math.hypot(du, dv); if (ds > 8) ds = d;
     const v = clamp((ds - d) / dt, -4, 4); ds = d; shy.step(dt, on ? d : 1.4, on ? v : 0, on);

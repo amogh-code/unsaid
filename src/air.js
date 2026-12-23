@@ -97,12 +97,12 @@ const FRAG = {
     vec2 D = G*gain;                                       // how far the light is thrown
     vec2 k = vec2(cos(angle),sin(angle)); float s = dot(D,k), m = length(D);
     // knife edge: 1 = open (bright field), 0 = closed (dark field)
-    float lum = mix( .018 + 1.05*smoothstep(0.,1.6,m)*(.62+.38*tanh(s*1.4)), 1.+ .62*tanh(s*.95) - .10*tanh(m), knife);
+    float lum = mix( .018 + 1.15*pow(smoothstep(0.,1.15,m),.72)*(.66+.34*tanh(s*1.4)), 1.+ .62*tanh(s*.95) - .10*tanh(m), knife);
     vec3 tint = mix(cold,warm,smoothstep(-.10,.10,T));
     vec3 col = field*lum;
     float c = 1.-exp(-m*1.15);
     vec3 bright = mix(col, col*mix(vec3(1.),tint*1.55,.9), c*.80) + lift*max(0.,s)*.10;
-    vec3 night = dark + tint*lum*1.02 + vec3(1.)*smoothstep(1.1,3.2,m)*.35;
+    vec3 night = dark + tint*lum*1.45 + mix(vec3(.75,.9,1.),vec3(1.,.88,.74),smoothstep(-.1,.1,T))*smoothstep(.55,2.4,m)*.75;
     vec3 inr = mix(night,bright,knife);
     float vig = smoothstep(lens.z, lens.z*.55, dd); inr *= mix(.93,1.,vig);
     // the words, seen through moving air
@@ -122,11 +122,11 @@ const FRAG = {
 const DOTS_V = `#version 300 es
 precision highp float; layout(location=1) in vec3 pos; layout(location=2) in vec3 sa; layout(location=3) in vec3 sb;
 uniform mat3 rot; uniform vec3 lens, wa, wb; uniform float aspect, size, zoom; out float on, deep;
-void main(){ vec3 p = rot*(pos/95.); float k = 1./(1.-p.z*.22); vec2 q = lens.xy + p.xy*k*lens.z*zoom;
-  on = clamp(dot(sa,wa)+dot(sb,wb),0.,1.); deep = p.z*.5+.5; gl_Position = vec4(q.x/aspect*2.-1., q.y*2.-1., 0., 1.); gl_PointSize = size*k*(1.+1.5*on*on); }`;
+void main(){ vec3 p = rot*((pos-vec3(0.,-16.,8.))/88.); float k = 1./(1.-p.z*.22); vec2 q = lens.xy + p.xy*k*lens.z*zoom;
+  on = clamp(dot(sa,wa)+dot(sb,wb),0.,1.); deep = p.z*.5+.5; gl_Position = vec4(q.x/aspect*2.-1., q.y*2.-1., 0., 1.); gl_PointSize = size*k*(1.+1.1*on*on); }`;
 const DOTS_F = `#version 300 es
 precision highp float; in float on, deep; out vec4 o; uniform vec3 base, hot; uniform float alpha;
-void main(){ vec2 d = gl_PointCoord-.5; float m = 1.-smoothstep(.32,.5,length(d)); float a = m*alpha*mix(.05+.30*deep*deep, .30+.70*deep, on*on); o = vec4(mix(base,hot,smoothstep(.15,.6,on)),a); }`;
+void main(){ vec2 d = gl_PointCoord-.5; float m = 1.-smoothstep(.32,.5,length(d)); float a = m*alpha*mix(.10+.55*deep*deep, .35+.65*deep, on*on); o = vec4(mix(base,hot,smoothstep(.15,.6,on)),a); }`;
 
 export class Air {
   constructor(canvas, { simShort = 168, heatShort = 640, jacobi = 16 } = {}) {
@@ -198,7 +198,7 @@ export class Air {
   // points: Int8 xyz (mm) and six Uint8 strengths, nine bytes each
   loadDots(buf){ const gl=this.gl; this.dots={ n:buf.byteLength/9|0, b:gl.createBuffer(), prog:this.program(DOTS_F,DOTS_V) }; gl.bindBuffer(gl.ARRAY_BUFFER,this.dots.b); gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
     gl.vertexAttribPointer(1,3,gl.BYTE,false,9,0); gl.vertexAttribPointer(2,3,gl.UNSIGNED_BYTE,true,9,3); gl.vertexAttribPointer(3,3,gl.UNSIGNED_BYTE,true,9,6); }
-  drawDots({ rot, weights, alpha=1, size=2, zoom=.98, base, hot }){ if(!this.dots||alpha<.004) return; const gl=this.gl,{p,u}=this.dots.prog; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,this.W,this.H);
+  drawDots({ rot, weights, alpha=1, size=2, zoom=.80, base, hot }){ if(!this.dots||alpha<.004) return; const gl=this.gl,{p,u}=this.dots.prog; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,this.W,this.H);
     for(const i of [1,2,3]) gl.enableVertexAttribArray(i); gl.uniformMatrix3fv(u.rot,false,rot); gl.uniform3fv(u.lens,this.look.lens); gl.uniform3fv(u.wa,weights.slice(0,3)); gl.uniform3fv(u.wb,weights.slice(3)); gl.uniform1f(u.aspect,this.aspect); gl.uniform1f(u.size,size); gl.uniform1f(u.zoom,zoom); gl.uniform1f(u.alpha,alpha); gl.uniform3fv(u.base,base); gl.uniform3fv(u.hot,hot);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS,0,this.dots.n); gl.disable(gl.BLEND); for(const i of [1,2,3]) gl.disableVertexAttribArray(i); }
 }

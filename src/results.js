@@ -54,7 +54,7 @@ const PRACTISE = { strangers: 'Guess, then widen the guess. Your rings were tigh
 
 export async function results(ctx) {
   const { stage, who, data, witness, mark, sound, shared } = ctx, log = witness.log, v = verdict(who, log, data); ctx.verdict = v;
-  stage.wipe(); stage.say(); stage.layout({}); await stage.night(false); document.body.classList.remove('testing'); document.body.classList.add('done');
+  stage.wipe(); stage.say(); stage.layout({}); await stage.night(false); document.body.classList.remove('testing'); document.body.classList.add('done'); window.Amogh?.tuck(false);
   const eq = v.eq.toFixed(1), W = Math.min(innerWidth - 44, 900), narrow = innerWidth < 640, pics = pictures(v, log, data.clips, data.scenes), cap = captions(v), weak = PARTS.reduce((a, b) => v.parts[b].known - v.parts[b].cost < v.parts[a].known - v.parts[a].cost ? b : a);
   const link = async () => location.origin + location.pathname + '#r=' + await pack(who.seed, log), said = h('span', { role: 'status', class: 'said' });
   const view = h('article', { id: 'result', tabindex: -1 },
@@ -67,8 +67,9 @@ export async function results(ctx) {
     h('section', {}, h('h2', {}, 'Your equation for a feeling.'), equation('yours', v.parts.fortunes.eq.hope, v.parts.fortunes.eq.carry, v.parts.fortunes.eq.self), equation('theirs', .6, who.carry, 0)),
     h('section', {}, h('h2', {}, 'Try this next.'), h('p', { class: 'huge' }, PRACTISE[weak])),
     h('section', { class: 'last' }, h('p', { class: 'acts' }, act('Meet someone else', () => { location.href = location.pathname; }), act('Save the picture', async () => { await picture(ctx, v); said.textContent = 'Saved.'; }, 'quiet'), act('Copy my link', async () => { const u = await link(); try { await navigator.clipboard.writeText(u); said.textContent = 'Copied.'; } catch { prompt('Your link', u); } }, 'quiet'), said),
-      h('p', { class: 'fine' }, 'This is an invention, not a diagnosis. The way of scoring is new and nobody has checked it against real life yet. Everything you did stayed on this device. ', h('a', { href: 'how.html' }, 'How it works')),
-      h('details', {}, h('summary', {}, 'Check that nothing was changed to suit your answers'), h('p', { class: 'fine' }, 'Who they are was fixed before you began. This is the fingerprint taken then: '), h('code', {}, mark), h('p', { class: 'fine' }, 'And this is everything it was taken from. Run it through any SHA-256 tool:'), h('code', {}, JSON.stringify(who)))));
+      h('p', { class: 'fine' }, 'An invention, not a diagnosis. Nothing left this device. ', h('a', { href: 'how.html' }, 'How it works')),
+      h('details', {}, h('summary', {}, 'Check the seal'), h('p', { class: 'fine' }, 'Who they are was fixed before you began. This is the fingerprint taken then: '), h('code', {}, mark), h('p', { class: 'fine' }, 'And this is everything it was taken from. Run it through any SHA-256 tool:'), h('code', {}, JSON.stringify(who)))),
+    h('section', {}, h('now-you-know', {}, ['A feeling is what happened, minus what was hoped for.', '“Are you angry with me?” gets the same answer whether they are or not.', 'You can’t calm someone from far away. Go to where they are first.'].map(t => h('p', {}, t)))));
   document.body.append(view); requestAnimationFrame(() => view.classList.add('here')); view.focus({ preventScroll: true }); if (!shared) sound.chord(v.eq > 1 ? 'warm' : 'open');
   new IntersectionObserver((E, o) => E.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); o.unobserve(e.target); } }), { threshold: .4 }).observe(view.querySelector('.climb'));
   // the air on the first screen: warm for what was learned, cold for what it cost

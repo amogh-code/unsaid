@@ -79,8 +79,8 @@ export class Stage {
       const tw = Math.min(o.text || 440, W * (o.share || .33)), x0 = m + tw + Math.min(56, W * .03), R = Math.min(H * .43 - 6, (W - m * .7 - x0) / 2) * (o.scale || 1);
       this.spot = { x: (x0 + W - m * .7) / 2, y: H * .5, r: R }; this.col = { x: m, w: tw, top: 0 };
     } else {
-      const R = Math.min(W * .455, H * (o.tall || .25));
-      this.spot = { x: W / 2, y: 58 + R, r: R }; this.col = { x: m, w: W - 2 * m, top: 58 + 2 * R + 12 };
+      const R = Math.min(W * .455, H * (o.tall || .25)), y0 = 58 + (o.tall ? 0 : Math.max(0, H - 58 - 2 * R - 330) * .45);
+      this.spot = { x: W / 2, y: y0 + R, r: R }; this.col = { x: m, w: W - 2 * m, top: y0 + 2 * R + (o.tall ? 12 : 22) };
     }
     const root = document.documentElement; root.classList.toggle('wide', this.wide);
     root.style.setProperty('--m', m + 'px'); root.style.setProperty('--col', this.col.w + 'px'); root.style.setProperty('--top', this.col.top + 'px');
@@ -195,7 +195,7 @@ export class Stage {
     for (const e of [...this.in.children, ...this.marksBox.children]) { e.classList.add('gone'); e.classList.remove('here'); setTimeout(() => e.remove(), 300); }
     this.arc(0);
   }
-  arc(f) { this.clock.setAttribute('stroke-dasharray', `${clamp(f).toFixed(4)} 1`); this.clock.style.opacity = f > .002 ? 1 : 0; }
+  arc(f) { this.clock.setAttribute('stroke-dasharray', `${clamp(f).toFixed(4)} 2`); this.clock.style.opacity = f > .002 ? 1 : 0; }
   person(st, dt, u = 0, v = 0, scale = 1) { weather(this.air, this.X(u), this.Y(v), this.R * scale, st, dt); }
   beat(u, v, amp) { this.air.ring(this.X(u), this.Y(v), amp); }
 
@@ -217,7 +217,7 @@ export const face = (...w) => Promise.all(w.map(x => document.fonts.load(`${x} 6
 export class Letters {
   constructor(stage) { this.st = stage; this.ink = document.createElement('canvas'); this.mask = document.createElement('canvas'); this.boxes = []; }
   // lines: [[{t, warm, stir}]]; x and y are where the block starts (or is centred) in px
-  set(lines, { x, y, size, weight = 300, align = 'left', lead = .98 }) {
+  set(lines, { x, y, size, weight = 300, align = 'left', lead = .98, spread = 0 }) {
     const { ink, mask, st } = this, d = st.dpr, m = .5;
     ink.width = st.canvas.width; ink.height = st.canvas.height; mask.width = Math.ceil(st.W * m); mask.height = Math.ceil(st.H * m);
     const a = ink.getContext('2d'), b = mask.getContext('2d'); a.scale(d, d); b.scale(m, m);
@@ -229,7 +229,7 @@ export class Letters {
       let X = align === 'center' ? x - full / 2 : x;
       for (const w of ln) {
         const ww = a.measureText(w.t).width; a.fillText(w.t, X, Y);
-        b.fillStyle = `rgb(${Math.round(127.5 + 127.5 * clamp(w.warm, -1, 1))},${Math.round(255 * clamp(w.stir))},0)`; b.fillText(w.t, X, Y);
+        b.fillStyle = `rgb(${Math.round(127.5 + 127.5 * clamp(w.warm, -1, 1))},${Math.round(255 * clamp(w.stir))},0)`; b.strokeStyle = b.fillStyle; b.lineWidth = size * spread; b.lineJoin = 'round'; if (spread) b.strokeText(w.t, X, Y); b.fillText(w.t, X, Y);
         this.boxes.push({ x: X, y: Y - size * .33, w: ww }); X += ww + sp;
       }
     });

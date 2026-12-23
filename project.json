@@ -1,0 +1,118 @@
+{
+  "title": "Unsaid",
+  "words": "Emotional intelligence",
+  "what": [
+    "Feelings drawn as moving air. You meet someone who has never existed, and find out how much of them you can come to know.",
+    "Your EQ is a real quotient here: what you came to know of them, divided by what it cost them. At 1 you break even.",
+    "It has six short meetings, about ten minutes in all: reading real people's bodies, coming closer, guessing how luck feels, hearing what \"it's fine\" means, being read yourself, and breathing with someone in a panic."
+  ],
+  "use": [
+    "Open it on a computer or a phone, with sound on if you can, and press Meet someone.",
+    "Watch the air, not the words. Warm air rises, cold air falls, and shaking air means nerves.",
+    "At the end you see who they really were. The heavy lines are what you found out and the faint ones are what you missed.",
+    "Save the picture or copy your link to share it. Next time you meet someone new."
+  ],
+  "built": [
+    "The air is a small fluid simulation on the graphics chip, drawn the way a schlieren mirror shows real air: you never see the heat, only how it bends the light.",
+    "Three parts are kept apart. One invents the person and never sees a score, one watches you and never knows the truth, and one opens both at the end. The person is sealed with a fingerprint before you start, so you can check that nothing was changed to suit your answers.",
+    "The first meeting uses 37 real recordings of breath, heartbeat, skin and face muscles from a public lab dataset. The brain that lights up between meetings is made of about 19,800 real points from published brain scans.",
+    "From twelve answers it works out the equation you use for other people's feelings, and shows it beside the published one.",
+    "Simulated visitors played it hundreds of times to see what the number means before anyone took it. Guessing scores about 0.4 and careful watching about 4.5."
+  ],
+  "stack": [
+    {
+      "name": "JavaScript",
+      "why": "Plain modules with no framework and no build step"
+    },
+    {
+      "name": "WebGL 2",
+      "why": "Simulates and draws the air"
+    },
+    {
+      "name": "Web Audio",
+      "why": "Makes the breath, heartbeat, voices and chords live"
+    },
+    {
+      "name": "Python",
+      "why": "Prepared the body recordings and the brain points once, beforehand"
+    },
+    {
+      "name": "Ysabeau",
+      "why": "A typeface whose weight runs from 1 to 1000, so words can be as heavy as you believe them"
+    },
+    {
+      "name": "GitHub Pages",
+      "why": "Hosts it with no server"
+    }
+  ],
+  "research": [
+    {
+      "text": "30 people wired up while films moved them, with their own ratings from moment to moment. These are the five strangers.",
+      "source": "Sharma et al. 2019, CASE dataset",
+      "url": "https://www.doi.org/10.1038/s41597-019-0209-0"
+    },
+    {
+      "text": "507,891 brain activations from 14,371 studies, used for the brain between meetings.",
+      "source": "Neurosynth 0.7",
+      "url": "https://github.com/neurosynth/neurosynth-data"
+    },
+    {
+      "text": "Happiness follows how things go against what was expected. This is the invented person's feeling equation.",
+      "source": "Rutledge et al. 2014",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4143018"
+    },
+    {
+      "text": "Imagining someone's view did not make people more accurate about them. Asking did.",
+      "source": "Eyal, Steffel and Epley 2018",
+      "url": "https://static1.squarespace.com/static/55917f64e4b0cd3b4705b68c/t/5cbe54fb71c10bbdc16e0dbc/1555977471661/eyal.steffel.epley.2018.pdf"
+    },
+    {
+      "text": "Your own state leaks into how you read other people.",
+      "source": "Silani et al. 2013",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6618458"
+    },
+    {
+      "text": "The same qualities of movement carry the same feelings in the US and in a Cambodian village.",
+      "source": "Sievers et al. 2013",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3538264"
+    },
+    {
+      "text": "How empathic people said they were had nothing to do with how accurate they were.",
+      "source": "Zaki, Bolger and Ochsner 2009",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6558959"
+    }
+  ],
+  "limits": [
+    "It is an invention. Nobody has checked the score against how people do in real life, and it is not a diagnosis.",
+    "The person is invented, and some of their rules are my own judgement, such as how fear looks and what each sentence costs.",
+    "The glowing brain is other people's studies, not a scan of you.",
+    "It needs a browser with WebGL 2, and it leans on sight and a steady hand."
+  ],
+  "pictures": [
+    {
+      "src": "img/hero.jpg",
+      "say": "Move the glass"
+    },
+    {
+      "src": "img/strangers.jpg",
+      "say": "A real person's body"
+    },
+    {
+      "src": "img/fine.jpg",
+      "say": "It's fine. Really."
+    },
+    {
+      "src": "img/read.jpg",
+      "say": "Anger, drawn by hand"
+    },
+    {
+      "src": "img/brain.jpg",
+      "say": "Real brain-scan points"
+    }
+  ],
+  "know": [
+    "A feeling is what happened, minus what was hoped for.",
+    "\"Are you angry with me?\" gets the same answer whether they are or not.",
+    "You can't calm someone from far away. Go to where they are first."
+  ]
+}

@@ -4,9 +4,10 @@ import { fortunes as deal, moods, HOPE } from '../someone.js';
 import { headEquation } from '../judge.js';
 const S = v => (v - 5) / 5 * .62;
 
-export async function fortunes({ stage, sound, who, witness }) {
+export async function fortunes(ctx) {
+  const { stage, sound, who, witness } = ctx;
   stage.wipe(); stage.say(h('h2', {}, 'They’ve turned away.'), h('p', {}, 'You can’t see their air now, only their luck. Drag them up or down to show how they feel. It’s one life: what happened before is still with them.'));
-  const ev = deal(who.seed, who.carry), n = ev.hope.length, answers = []; await stage.ask('Start');
+  const ev = ctx.ev = deal(who.seed, who.carry), n = ev.hope.length, answers = []; await stage.ask('Start');
   const line = stage.line('path', { class: 'hope' }), tie = stage.line('path', { class: 'tie' }), bead = stage.line('circle', { r: .042, cx: -.52, class: 'fill' }), mine = stage.line('circle', { r: .034, cx: .64, class: 'ring' }), grip = stage.line('circle', { r: .1, cx: .06, class: 'ring thick' });
   const L = { hope: stage.mark('hoped', -.8, 0, 'tag'), got: stage.mark('got', -.38, 0, 'tag bold'), you: stage.mark('you got', .64, 0, 'tag') }, T = stage.mark('how do they feel?', .06, -.86, 'tag');
   let mood = 0, want = 0, held = false, touched = false, breath = 0; stage.line('path', { d: 'M.06 -.66V.66', class: 'faint' });

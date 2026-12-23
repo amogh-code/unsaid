@@ -1,0 +1,9 @@
+body.how { overflow: auto; } .how header { position: absolute; }
+.how main { padding: 0 var(--m); } .how section { max-width: 1060px; margin: 0 auto; padding: 8vh 0; } .how section > p { max-width: 34em; margin-top: 26px; text-wrap: pretty; }
+.how h1 { font-size: clamp(44px, 7.4vw, 118px); font-weight: 220; line-height: .98; letter-spacing: -.02em; text-wrap: balance; } .how .open { padding-top: 20vh; }
+.formula { display: flex; align-items: center; gap: .5em; font-size: clamp(22px, 3.3vw, 46px); font-weight: 300; margin: 7vh 0 4vh; } .formula > span:first-child { font-weight: 760; font-size: 1.5em; } .fr b { display: block; font-weight: 420; padding: .16em 0; } .fr b + b { border-top: 2px solid; font-weight: 180; }
+.meet { display: grid; gap: 11vh; } .meet figure { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: center; } .meet figure:nth-child(even) img { order: 2; } .meet img { width: 100%; height: auto; border-radius: 50%; display: block; } .meet h2 { margin-bottom: 18px; } .meet p + p { margin-top: 12px; }
+.how svg text { font-family: inherit; font-weight: 500; } .apart, .scale { width: 100%; height: auto; margin-top: 40px; } .how ul { margin-top: 26px; padding-left: 1.1em; max-width: 40em; display: grid; gap: 12px; } .src li { font-size: 18px; }
+.go a { font-size: clamp(32px, 4vw, 56px); font-weight: 600; }
+@media (max-width: 720px) { .meet figure { grid-template-columns: 1fr; gap: 22px; } .meet figure:nth-child(even) img { order: 0; } .how svg text { font-size: 30px; } }
+.how summary { font-size: clamp(30px, 3.4vw, 54px); font-weight: 260; line-height: 1.1; } .how details p { max-width: 34em; margin-top: 22px; } .how section:has(> details) { padding: 2.4vh 0; } .how section:last-child { padding-bottom: 24vh; } .go { margin-top: 9vh !important; }

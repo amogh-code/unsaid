@@ -10,7 +10,7 @@ export async function fine({ stage, sound, who, data, witness, air }) {
   const speak = async (text, [warm, stir]) => {
     give = 0; await stage.over(.3, k => { look.inkOn = Math.min(look.inkOn, 1 - k); }); now = { text, warm, stir }; set(); sound.voice(text, warm, stir); sound.mood(warm, stir, .8); setTimeout(() => sound.hush(1.2), 1800); await stage.over(.5, k => { look.inkOn = k; }); give = 1;
   };
-  const set = () => { if (!now) return; const R = stage.lens.r, n = now.text.length < 9 ? 1 : now.text.length < 24 ? 2 : now.text.length < 44 ? 3 : 4, lines = rag(now.text, n), size = Letters.fit(lines, R * (n > 3 ? 1.35 : 1.5), R * (n > 2 ? .27 : .36), 400); L.set(lines.map(l => [{ t: l, warm: now.warm, stir: now.stir }]), { x: stage.lens.x, y: stage.lens.y, size, weight: 400, align: 'center', lead: 1.04 }); };
+  const set = () => { if (!now) return; const R = stage.lens.r, n = now.text.length < 9 ? 1 : now.text.length < 24 ? 2 : now.text.length < 44 ? 3 : 4, lines = rag(now.text, n), size = Letters.fit(lines, R * (n > 3 ? 1.35 : 1.5), R * (n > 2 ? .27 : .36), 400); L.set(lines.map(l => [{ t: l, warm: Math.sign(now.warm) * Math.max(.4, Math.abs(now.warm)), stir: now.stir }]), { x: stage.lens.x, y: stage.lens.y, size, weight: 400, align: 'center', lead: 1.04, spread: .05 }); };
   const offs = [stage.tick(dt => { if (give) air.letters(1 - Math.exp(-dt * 5)); }), stage.on('resize', set)];
   const old = { buoy: air.buoy, cool: air.cool }; air.buoy = 1.9; air.cool = 1.9;
 
@@ -23,7 +23,7 @@ export async function fine({ stage, sound, who, data, witness, air }) {
     const off = stage.tick(dt => { if (held >= 0) { b = weigh(b, held, dt * .95); show(); } });
     const says = h('div', { class: 'asks' }, sc.moves.map(i => h('button', { type: 'button', onclick: async e => { if (asks.length > 2 || says.classList.contains('wait')) return; asks.push({ move: i, before: b.map(x => +x.toFixed(3)) }); e.currentTarget.classList.add('said'); e.currentTarget.disabled = true; says.classList.add('wait'); await speak(D.moves[i].reply[sc.truth], D.moves[i].air[sc.truth]); says.classList.remove('wait'); go.disabled = false; if (asks.length > 2) says.classList.add('spent'); } }, D.moves[i].say)));
     const go = act('I know what it is', () => done()); go.disabled = true;
-    stage.say(h('p', { class: 'set' }, D.set), h('div', { class: 'stories' }, lines), h('p', { class: 'hint' }, 'You can say up to three things.'), says, h('p', { class: 'acts' }, go)); show(); speak(D.says, D.air);
+    stage.say(h('p', { class: 'set' }, D.set), h('div', { class: 'stories' }, lines), h('p', { class: 'hint' }, 'Say up to three things'), says, h('p', { class: 'acts' }, go)); show(); speak(D.says, D.air);
     await finish; off(); witness.note('fine', { id: sc.id, asks, belief: b.map(x => +x.toFixed(3)) });
     // the truth gets all the weight
     says.remove(); go.parentElement.remove(); stage.box.querySelector('.hint').remove(); lines.forEach(e => { e.inert = true; e.classList.add('told', e.i === sc.truth ? 'true' : 'false'); e.style.fontWeight = e.i === sc.truth ? 800 : 40; });

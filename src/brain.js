@@ -20,7 +20,7 @@ export class Brain {
     PARTS.forEach((p, i) => { this.w[i] += ((p === this.part ? 1 : 0) - this.w[i]) * Math.min(1, dt * 2); });
     if (!warmAir || !this.part || this.alpha < .3) return;
     const m = this.matrix(), [cx, cy, r] = this.air.look.lens;
-    for (const [x, y, z] of this.meta.parts[this.part].peaks) { const a = x / 95, b = (y + 18) / 95, c = (z - 14) / 95, X = m[0] * a + m[3] * b + m[6] * c, Y = m[1] * a + m[4] * b + m[7] * c, Z = m[2] * a + m[5] * b + m[8] * c, k = 1 / (1 - Z * .22); this.air.puff(cx + X * k * r * .98, cy + Y * k * r * .98, dt * 2.1 * this.alpha, .1 * dt, r * .05); }
+    for (const [x, y, z] of this.meta.parts[this.part].peaks) { const a = x / 88, b = (y + 16) / 88, c = (z - 8) / 88, X = m[0] * a + m[3] * b + m[6] * c, Y = m[1] * a + m[4] * b + m[7] * c, Z = m[2] * a + m[5] * b + m[8] * c, k = 1 / (1 - Z * .22); this.air.puff(cx + X * k * r * .80, cy + Y * k * r * .80, dt * 2.1 * this.alpha, .1 * dt, r * .05); }
   }
-  draw(night) { this.air.drawDots({ rot: this.matrix(), weights: this.w, alpha: this.alpha, size: Math.max(1.4, this.air.look.lens[2] * this.air.H / 190), base: night ? [.86, .88, .93] : [.10, .11, .15], hot: night ? [1, .66, .44] : [.86, .30, .10] }); }
+  draw(night) { this.air.drawDots({ rot: this.matrix(), weights: this.w, alpha: this.alpha, size: Math.max(1.4, this.air.look.lens[2] * this.air.H / 150), base: night ? [.86, .88, .93] : [.10, .11, .15], hot: night ? [1, .66, .44] : [.80, .16, .20] }); }
 }
