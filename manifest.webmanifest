@@ -1,0 +1,1 @@
+{ "name": "Unsaid", "short_name": "Unsaid", "description": "An emotional intelligence test where feelings are drawn as moving air.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#e5e7eb", "theme_color": "#e5e7eb", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

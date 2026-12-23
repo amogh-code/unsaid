@@ -5,8 +5,9 @@ import { groups } from './scenes.js';
 import { FEELINGS } from './gesture.js';
 import { equation } from './meet/fortunes.js';
 import { pack } from './share.js';
+import { ROUNDS } from './rounds.js';
 
-const NAME = { strangers: 'Strangers', closer: 'Closer', fortunes: 'Fortunes', fine: 'Fine', read: 'Read', hold: 'Hold' };
+const NAME = Object.fromEntries(PARTS.map(p => [p, ROUNDS[p].verb]));
 const pc = x => Math.round(x * 100), heavy = k => Math.round(90 + 760 * clamp(k)), list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 
 // Each line about them is as heavy as how well you knew it.
@@ -59,14 +60,14 @@ export async function results(ctx) {
   const link = async () => location.origin + location.pathname + '#r=' + await pack(who.seed, log), said = h('span', { role: 'status', class: 'said' });
   const view = h('article', { id: 'result', tabindex: -1 },
     h('section', { class: 'first' }, h('div', { class: 'quotient', role: 'img', 'aria-label': `EQ ${eq}: known ${pc(v.known)} percent, cost ${pc(v.cost)} percent` },
-      h('div', { class: 'frac' }, h('div', {}, h('b', {}, pc(v.known)), h('span', {}, 'known')), h('hr'), h('div', {}, h('b', {}, pc(v.cost)), h('span', {}, 'cost'))), h('div', { class: 'equals' }, h('b', {}, eq), h('span', {}, shared ? 'EQ' : 'your EQ'))),
+      h('div', { class: 'frac' }, h('div', {}, h('b', {}, pc(v.known)), h('span', {}, 'understood')), h('hr'), h('div', {}, h('b', {}, pc(v.cost)), h('span', {}, 'cost them'))), h('div', { class: 'equals' }, h('b', {}, eq), h('span', {}, shared ? 'EQ' : 'your EQ'))),
       h('p', { class: 'lead' }, v.eq < 1 ? 'Being known by you costs people more than it gives them. That can change.' : v.eq < 2.5 ? 'You find people out, and they pay some of the price.' : v.eq < 5 ? 'You find people out, and they hardly feel it.' : 'You find people out almost for free.'), h('p', { class: 'fine' }, `1 is break even. If you did it again you’d land between ${v.range[0].toFixed(1)} and ${v.range[1].toFixed(1)}.`)),
     h('section', {}, h('h2', {}, 'This is who you met.'), h('div', { class: 'portrait' }, portrait(who, v, data.scenes).map(([t, k]) => h('p', { style: { 'font-weight': heavy(k) } }, t))), h('p', { class: 'fine' }, 'Heavy lines are what you found out. Faint ones, you missed. No one will meet them again.')),
     h('section', {}, h('h2', {}, 'The climb.'), climb(v, narrow ? 360 : 900, narrow ? 400 : 520)),
     h('section', { class: 'six' }, PARTS.map(p => h('figure', {}, pics[p], h('figcaption', {}, h('b', {}, NAME[p]), cap[p])))),
     h('section', {}, h('h2', {}, 'Your equation for a feeling.'), equation('yours', v.parts.fortunes.eq.hope, v.parts.fortunes.eq.carry, v.parts.fortunes.eq.self), equation('theirs', .6, who.carry, 0)),
     h('section', {}, h('h2', {}, 'Try this next.'), h('p', { class: 'huge' }, PRACTISE[weak])),
-    h('section', { class: 'last' }, h('p', { class: 'acts' }, act('Meet someone else', () => { location.href = location.pathname; }), act('Save the picture', async () => { await picture(ctx, v); said.textContent = 'Saved.'; }, 'quiet'), act('Copy my link', async () => { const u = await link(); try { await navigator.clipboard.writeText(u); said.textContent = 'Copied.'; } catch { prompt('Your link', u); } }, 'quiet'), said),
+    h('section', { class: 'last' }, h('p', { class: 'acts' }, act('Meet someone else', () => { location.href = location.pathname + '?go'; }), act('Save the picture', async () => { await picture(ctx, v); said.textContent = 'Saved.'; }, 'quiet'), act('Copy my link', async () => { const u = await link(); try { await navigator.clipboard.writeText(u); said.textContent = 'Copied.'; } catch { prompt('Your link', u); } }, 'quiet'), said),
       h('p', { class: 'fine' }, 'An invention, not a diagnosis. Nothing left this device. ', h('a', { href: 'how.html' }, 'How it works')),
       h('details', {}, h('summary', {}, 'Check the seal'), h('p', { class: 'fine' }, 'Who they are was fixed before you began. This is the fingerprint taken then: '), h('code', {}, mark), h('p', { class: 'fine' }, 'And this is everything it was taken from. Run it through any SHA-256 tool:'), h('code', {}, JSON.stringify(who)))),
     h('section', {}, h('now-you-know', {}, ['A feeling is what happened, minus what was hoped for.', '“Are you angry with me?” gets the same answer whether they are or not.', 'You can’t calm someone from far away. Go to where they are first.'].map(t => h('p', {}, t)))));

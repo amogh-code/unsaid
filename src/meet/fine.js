@@ -1,11 +1,12 @@
 // Meeting four. They say one thing. Four stories could be behind it.
 import { h, act, clamp, Letters, rag } from '../stage.js';
+import { brief } from '../rounds.js';
 import { weigh } from '../judge.js';
 
 const weight = p => Math.round(60 + 880 * Math.pow(p, .75));
-export async function fine({ stage, sound, who, data, witness, air }) {
-  stage.wipe(); stage.layout({ text: 520, share: .37, tall: .15 }); stage.goHome(); await stage.night(true);
-  stage.say(h('h2', {}, 'They say it’s fine.'), h('p', {}, 'Watch the air, not the words. Hold the story you believe and it gets heavier.')); await stage.ask('Listen');
+export async function fine(ctx) {
+  const { stage, sound, who, data, witness, air } = ctx;
+  stage.wipe(); stage.say(); await stage.night(true); await brief(ctx, 'fine'); stage.say(); stage.layout({ text: 520, share: .37, tall: .122 }); stage.goHome(8); await stage.until(() => Math.abs(stage.lens.r - stage.aim.r) + Math.abs(stage.lens.x - stage.aim.x) + Math.abs(stage.lens.y - stage.aim.y) < 1);
   const L = new Letters(stage), look = air.look; let give = 0, now = null;
   const speak = async (text, [warm, stir]) => {
     give = 0; await stage.over(.3, k => { look.inkOn = Math.min(look.inkOn, 1 - k); }); now = { text, warm, stir }; set(); sound.voice(text, warm, stir); sound.mood(warm, stir, .8); setTimeout(() => sound.hush(1.2), 1800); await stage.over(.5, k => { look.inkOn = k; }); give = 1;
@@ -23,10 +24,10 @@ export async function fine({ stage, sound, who, data, witness, air }) {
     const off = stage.tick(dt => { if (held >= 0) { b = weigh(b, held, dt * .95); show(); } });
     const says = h('div', { class: 'asks' }, sc.moves.map(i => h('button', { type: 'button', onclick: async e => { if (asks.length > 2 || says.classList.contains('wait')) return; asks.push({ move: i, before: b.map(x => +x.toFixed(3)) }); e.currentTarget.classList.add('said'); e.currentTarget.disabled = true; says.classList.add('wait'); await speak(D.moves[i].reply[sc.truth], D.moves[i].air[sc.truth]); says.classList.remove('wait'); go.disabled = false; if (asks.length > 2) says.classList.add('spent'); } }, D.moves[i].say)));
     const go = act('I know what it is', () => done()); go.disabled = true;
-    stage.say(h('p', { class: 'set' }, D.set), h('div', { class: 'stories' }, lines), h('p', { class: 'hint' }, 'Say up to three things'), says, h('p', { class: 'acts' }, go)); show(); speak(D.says, D.air);
+    stage.say(h('p', { class: 'set' }, D.set), h('p', { class: 'hint' }, 'Hold down the story you believe'), h('div', { class: 'stories' }, lines), h('p', { class: 'hint' }, 'Ask up to three things'), says, h('p', { class: 'acts' }, go)); show(); speak(D.says, D.air);
     await finish; off(); witness.note('fine', { id: sc.id, asks, belief: b.map(x => +x.toFixed(3)) });
     // the truth gets all the weight
-    says.remove(); go.parentElement.remove(); stage.box.querySelector('.hint').remove(); lines.forEach(e => { e.inert = true; e.classList.add('told', e.i === sc.truth ? 'true' : 'false'); e.style.fontWeight = e.i === sc.truth ? 800 : 40; });
+    says.remove(); go.parentElement.remove(); stage.box.querySelectorAll('.hint').forEach(e => e.remove()); lines.forEach(e => { e.inert = true; e.classList.add('told', e.i === sc.truth ? 'true' : 'false'); e.style.fontWeight = e.i === sc.truth ? 800 : 40; });
     const right = b[sc.truth]; sound.chord(right > .5 ? 'warm' : 'cold'); stage.box.append(h('p', {}, right > .75 ? 'You knew.' : right > .4 ? 'You half knew.' : 'You didn’t see it.')); await stage.ask(n ? 'Go on' : 'Another evening');
   }
   give = 0; await stage.over(.4, k => { look.inkOn = 1 - k; }); offs.forEach(f => f()); Object.assign(air, old); stage.layout({}); stage.goHome();

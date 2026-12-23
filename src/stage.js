@@ -6,6 +6,7 @@ import { weather } from './body.js';
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const mix = (a, b, k) => a + (b - a) * k;
 export const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+export const buzz = ms => { try { navigator.vibrate?.(ms); } catch { /* not allowed here */ } };
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export function h(tag, props, ...kids) {
@@ -115,6 +116,7 @@ export class Stage {
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
     document.addEventListener('pointerleave', () => { if (!P.down) P.seen = false; });
     addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (!e.repeat) this.keys.add(e.key); this.emit('key', e); });
+    addEventListener('keydown', e => { if (e.key === 'Enter' && !this.paused && !e.target.closest?.('button,a,summary,[role=slider]')) { const a = [...this.panel.querySelectorAll('.words.here .act:not(:disabled)')].pop(); if (a) { e.preventDefault(); a.click(); } } });
     addEventListener('keyup', e => { this.keys.delete(e.key); this.emit('keyup', e); });
     addEventListener('blur', () => { this.keys.clear(); if (P.down) { P.down = false; P.id = null; this.emit('up'); } });
     addEventListener('contextmenu', e => { if (document.body.classList.contains('testing') && !e.target.closest?.('a')) e.preventDefault(); });
@@ -146,7 +148,7 @@ export class Stage {
     if (this.gone) return;
     requestAnimationFrame(t => this.frame(t));
     const dt = clamp((now - this.last) / 1000, .001, .05); this.last = now;
-    if (document.hidden) return;
+    if (document.hidden) return; if (this.paused) { this.air.draw(); return; }
     this.time += dt; this.pace(dt);
     const L = this.lens, A = this.aim, V = this.lv, w = this.stiff; let moved = false;
     for (const k of ['x', 'y', 'r']) {
@@ -182,7 +184,7 @@ export class Stage {
     setTimeout(() => box.classList.add('here'), old.length ? 180 : 30);
     this.box = box; return box;
   }
-  ask(label, cls) { return new Promise(r => { const b = act(label, () => { b.disabled = true; r(); }, cls); this.box.append(h('p', { class: 'acts' }, b)); }); }
+  ask(label, cls) { return new Promise(r => { const b = act(label, () => { b.disabled = true; buzz(8); r(); }, cls); this.box.append(h('p', { class: 'acts' }, b)); }); }
 
   // ---- things drawn in the glass ----
   mark(text, u, v, cls = '') {

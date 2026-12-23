@@ -16,16 +16,18 @@ IQ began as a division. EQ borrowed the letter and never divided anything. Here 
 
 You meet someone who has never existed. Everything about them is decided and sealed before you start, so there is a truth to compare you with, and no need for a table of other people's scores.
 
-| Meeting | What you do | What is measured |
+| Round | What you do | What is measured |
 |---|---|---|
-| Strangers | Read five real people from breath, heart, skin and face muscles | How much of the feeling circle you ruled out |
-| Closer | Get close enough to touch | Whether you did, and how long they were afraid |
-| Fortunes | Draw how they feel after twelve strokes of luck | The equation in your head against the published one |
-| Fine | Find the story behind "it's fine" | What each question could have taught you, and how it stung |
-| Read | Move the way five feelings move | How many of them arrived |
-| Hold | Breathe with someone in a panic | Time in step, and how fast you find them again |
+| Read | Read five real people from breath, heart, skin and face muscles | How much of the feeling circle you ruled out |
+| Approach | Get close enough to touch | Whether you did, and how long they were afraid |
+| Imagine | Draw how they feel after twelve strokes of luck | The equation in your head against the published one |
+| Ask | Find the story behind "it's fine" | What each question could have taught you, and how it stung |
+| Show | Move the way five feelings move | How many of them arrived |
+| Calm | Breathe with someone in a panic | Time in step, and how fast you find them again |
 
 The full explanation, sources and limits are on [How it works](https://amogh-code.github.io/unsaid/how.html).
+
+The start page explains emotional intelligence, the idea and how to read the air. Every round opens with a moving demonstration, and "What do I do?" brings it back at any time. On a phone everything works by touch. On a laptop, arrow keys, Enter and Space work too.
 
 ## Run it
 
@@ -38,7 +40,7 @@ node test/bots.js         # simulated visitors and what they score
 
 `tools/play.mjs` plays the whole test in a real browser. It needs `playwright-core` and Chrome.
 
-Handy addresses: `?example` shows a finished result made by a simulated visitor, `?seed=5` fixes who you meet, `?at=hold` starts at one meeting.
+Handy addresses: `?example` shows a finished result made by a simulated visitor, `?seed=5` fixes who you meet, `?go` skips the start page, `?at=hold` starts at one round.
 
 ## Where things are
 
@@ -46,7 +48,9 @@ Handy addresses: `?example` shows a finished result made by a simulated visitor,
 - `src/someone.js` the person. Knows the truth, never sees a score
 - `src/witness.js` watches you. Never knows the truth
 - `src/judge.js` opens both at the end and does the arithmetic
-- `src/meet/` the six meetings
+- `src/start.js` the start page
+- `src/rounds.js` the six rounds in plain words, and the moving demonstration of each
+- `src/meet/` the six rounds themselves
 - `src/results.js`, `src/share.js` the result page and the link that holds it
 
 ## Limits

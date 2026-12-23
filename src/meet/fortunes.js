@@ -1,15 +1,16 @@
 // Meeting three. Twelve things happen to them. You draw how they feel.
 import { h, act, clamp } from '../stage.js';
 import { fortunes as deal, moods, HOPE } from '../someone.js';
+import { brief } from '../rounds.js';
 import { headEquation } from '../judge.js';
 const S = v => (v - 5) / 5 * .62;
 
 export async function fortunes(ctx) {
   const { stage, sound, who, witness } = ctx;
-  stage.wipe(); stage.say(h('h2', {}, 'They’ve turned away.'), h('p', {}, 'You can’t see their air now, only their luck. Drag them up or down to show how they feel. It’s one life: what happened before is still with them.'));
-  const ev = ctx.ev = deal(who.seed, who.carry), n = ev.hope.length, answers = []; await stage.ask('Start');
+  await brief(ctx, 'fortunes');
+  const ev = ctx.ev = deal(who.seed, who.carry), n = ev.hope.length, answers = [];
   const line = stage.line('path', { class: 'hope' }), tie = stage.line('path', { class: 'tie' }), bead = stage.line('circle', { r: .042, cx: -.52, class: 'fill' }), mine = stage.line('circle', { r: .034, cx: .64, class: 'ring' }), grip = stage.line('circle', { r: .1, cx: .06, class: 'ring thick' });
-  const L = { hope: stage.mark('hoped', -.8, 0, 'tag'), got: stage.mark('got', -.38, 0, 'tag bold'), you: stage.mark('you got', .64, 0, 'tag') }, T = stage.mark('how do they feel?', .06, -.86, 'tag');
+  const L = { hope: stage.mark('hoped', -.8, 0, 'tag'), got: stage.mark('got', -.38, 0, 'tag bold'), you: stage.mark('you got', .64, 0, 'tag') }, T = [stage.mark('good', .06, .86, 'end'), stage.mark('bad', .06, -.86, 'end')];
   let mood = 0, want = 0, held = false, touched = false, breath = 0; stage.line('path', { d: 'M.06 -.66V.66', class: 'faint' });
   const draw = () => { grip.setAttribute('cy', mood * .62); };
   const offs = [
@@ -18,7 +19,7 @@ export async function fortunes(ctx) {
     stage.tick(dt => { if (held) want = clamp(stage.p.v / .62, -1, 1); mood += (want - mood) * Math.min(1, dt * 14); draw(); breath += dt; const a = breath * 1.5; stage.person({ breath: -Math.cos(a) * .5, flow: Math.sin(a) * .4, warmth: mood * .95, unrest: Math.abs(mood) * .12, size: .62 + .25 * Math.abs(mood), smile: 0, frown: 0 }, dt, .06, mood * .62, .8); if (touched) sound.mood(mood, Math.abs(mood) * .3, held ? 1 : .5); }),
   ];
   let next; const go = act('Next', () => next()), dots = h('p', { class: 'five twelve' }, ev.hope.map(() => h('i')));
-  stage.say(h('h2', {}, 'How do they feel now?'), dots, h('p', { class: 'acts' }, go));
+  stage.say(h('h2', {}, 'How do they feel now?'), h('p', {}, 'Drag the circle up for good, down for bad.'), dots, h('p', { class: 'acts' }, go));
   for (let i = 0; i < n; i++) {
     [...dots.children].forEach((d, k) => d.className = k < i ? 'was' : k === i ? 'is' : ''); go.disabled = true; touched = false;
     const H = S(ev.hope[i]), G = S(ev.got[i]), Y = S(ev.you[i]); line.setAttribute('d', `M-.76 ${H}H-.28`); L.hope.at(-.66, H + (G > H ? -.06 : .06)); L.got.textContent = ''; L.you.textContent = ''; bead.style.opacity = 0; tie.setAttribute('d', ''); mine.style.opacity = 0;

@@ -1,6 +1,7 @@
 // Meeting one. Five real people, twelve seconds each, seen only as air.
 import { h, s, clamp, act } from '../stage.js';
 import { recording } from '../body.js';
+import { brief } from '../rounds.js';
 import { clipPath, ringBits, modelBits, toDisc } from '../judge.js';
 
 const WORDS = [['afraid', -.62, .66], ['panicking', -.38, .86], ['upset', -.84, .3], ['miserable', -.93, -.02], ['sad', -.74, -.4], ['worn out', -.42, -.76], ['half asleep', 0, -.9], ['neutral', 0, 0], ['resting', .42, -.76], ['calm', .7, -.45], ['content', .9, -.08], ['happy', .84, .34], ['thrilled', .6, .7], ['wide awake', .05, .9], ['bored', -.3, -.38], ['curious', .32, .38], ['tense', -.36, .38], ['at ease', .36, -.32]];
@@ -10,7 +11,7 @@ const HALF = 1.177;                                         // the ring holds ha
 export const state = r => ({ breath: r.breath, flow: r.flow, warmth: .12 + .75 * r.smile - .7 * r.frown * (1 - r.smile) - .25 * r.skin, unrest: .02 + r.skin, smile: r.smile, frown: r.frown * (1 - .7 * r.smile) });
 
 async function primer({ stage, sound }) {
-  const steps = [['breath', () => ({})], ['heartbeat', () => ({ heart: 1 })], ['nerves', t => ({ skin: clamp(t * .5) })], ['a smile', t => ({ smile: clamp(t * 1.4) })], ['a frown', t => ({ frown: clamp(t * 1.4) })]];
+  const steps = [['breathing', () => ({})], ['heartbeat', () => ({ heart: 1 })], ['nervous', t => ({ skin: clamp(t * .5) })], ['smiling', t => ({ smile: clamp(t * 1.4) })], ['frowning', t => ({ frown: clamp(t * 1.4) })]];
   let T = 0, hb = 0;
   for (const [word, f] of steps) {
     stage.wipe(); const m = stage.mark(word, 0, -.78, 'big'); let t = 0;
@@ -27,15 +28,14 @@ async function primer({ stage, sound }) {
 export async function strangers(ctx) {
   const { stage, sound, who, data, witness } = ctx;
   stage.layout({}); stage.goHome();
-  stage.say(h('h2', {}, 'Five strangers.'), h('p', {}, 'Real people, wired up in a lab. No face, no voice. You only see what their body does to the air.'));
-  await stage.ask('Learn to see it');
-  stage.say(h('h2', {}, 'This is…')); await primer(ctx);
+  await brief(ctx, 'strangers');
+  stage.say(h('h2', {}, 'What you’ll see.'), h('p', {}, 'Real people, recorded in a lab. This is what their body does to the air.')); await primer(ctx);
   stage.say(h('h2', {}, 'Ready?'), h('p', {}, 'Twelve seconds each.')); await stage.ask('Meet the first');
 
   for (const [n, id] of who.strangers.entries()) {
     const c = data.clips.find(x => x.id === id), rec = recording(c); let t = 0, b = 0;
     stage.wipe(); const five = h('p', { class: 'five', 'aria-label': `Person ${n + 1} of 5` }, [0, 1, 2, 3, 4].map(i => h('i', { class: i < n ? 'was' : i === n ? 'is' : '' })));
-    stage.say(five, h('h2', {}, 'Feel what they feel.'));
+    stage.say(five, h('h2', {}, 'Just watch.'), h('p', {}, 'Good or bad? Stirred up or still?'));
     await stage.until(dt => {
       t += dt; const r = rec.at(Math.min(t, rec.secs - .01)), st = state(r); stage.arc(t / rec.secs);
       while (b < rec.beats.length && rec.beats[b] <= t) { stage.beat(0, 0, .35 + .8 * r.skin); sound.beat(.5 + .5 * r.skin); b++; }
@@ -44,13 +44,13 @@ export async function strangers(ctx) {
     sound.hush(); stage.arc(0);
 
     // where were they?
-    const ends = [stage.mark('awful', -.86, 0, 'end'), stage.mark('good', .86, 0, 'end'), stage.mark('stirred up', 0, .88, 'end'), stage.mark('still', 0, -.88, 'end')];
+    const ends = [stage.mark('bad', -.86, 0, 'end'), stage.mark('good', .86, 0, 'end'), stage.mark('stirred up', 0, .88, 'end'), stage.mark('still', 0, -.88, 'end')];
     stage.line('path', { d: 'M-.7 0H.7M0 -.78V.78', class: 'faint' });
     const ring = stage.line('circle', { r: .3, class: 'ring' }), tag = stage.mark('', 0, 0, 'tag'); let set = null, start = null, size = .3;
     ring.style.opacity = 0;
     const show = (u, v, r) => { ring.setAttribute('cx', u); ring.setAttribute('cy', v); ring.setAttribute('r', r); ring.style.opacity = 1; tag.textContent = wordAt(u, v); tag.at(u, v); };
     const fix = () => { const q = Math.hypot(set.x, set.y); if (q > .98) { set.x *= .98 / q; set.y *= .98 / q; } show(set.x, set.y, set.r); go.disabled = false; };
-    stage.say(five.cloneNode(true), h('h2', {}, 'Where were they?'), h('p', {}, 'Press to place. Drag wider if you’re unsure.')); let done; const answered = new Promise(r => done = r);
+    stage.say(five.cloneNode(true), h('h2', {}, 'How did they feel?'), h('p', {}, 'Press the spot that fits. Drag wider if you’re unsure.')); let done; const answered = new Promise(r => done = r);
     const go = act('That’s it', () => done()); go.disabled = true; stage.box.append(h('p', { class: 'acts' }, go));
     const offs = [
       stage.on('down', () => { const P = stage.p; if (Math.hypot(P.u, P.v) > 1.12) return; start = [P.px, P.py]; set = { x: P.u, y: P.v, r: size }; fix(); sound.tap(P.u); }),
